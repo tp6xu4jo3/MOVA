@@ -24,7 +24,7 @@ export default function GuideAnimation({en}){
  const idx=stages.findIndex(s=>t>=s.start&&t<s.end),stage=stages[Math.max(0,idx)];
  const moving=idx===1||idx===3;
  const progress=t<5?0:t<11?.43*ease((t-5)/6):t<14?.43:t<22?.43+.57*ease((t-14)/8):1;
- const battery=t>=24?Math.round(18+82*ease((t-24)/.7)):Math.round(58-40*progress);
+ const battery=t>=24?Math.round(6+94*ease((t-24)/.7)):Math.round(48-42*progress);
  const low=idx===3||idx===4&&t<24;
  function at(f){const pts=geometry?.points;if(!pts)return [36,143];const k=clamp(f)*500,i=Math.min(499,Math.floor(k)),r=k-i;return pts[i].map((v,j)=>v+(pts[i+1][j]-v)*r)}
  const pos=at(progress),dog=at(Math.max(0,progress-(progress>.001?.055:0))),ahead=at(progress+.012),behind=at(progress-.012);
@@ -36,7 +36,7 @@ export default function GuideAnimation({en}){
  const swap=t>=24;
  return <figure ref={root} className="guide-film" aria-label={tr('自動輪播：MOVA租借、移動、停止、低電量導航、換租與歸還','Automatic MOVA rental, movement, stop, navigation and swap demonstration')}>
  <div className="guide-top"><div><span className="home-kicker">MOVA / SERVICE GUIDE</span><strong>{tr('租借操作示範','Rental walkthrough')}</strong></div><span className="guide-loop"><i/>{tr('自動輪播','AUTO LOOP')}</span></div>
- <div className="guide-screen">
+ <div className="guide-screen"><div className="guide-map-viewport">
   <svg className="guide-svg" viewBox="0 0 465 315" role="img" aria-label={tr('機器狗沿示意街道跟隨角色，電量低時前往B站','Robot follows an avatar along a sample street and heads to station B when battery is low')}>
    <defs><pattern id="guide-grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" stroke="#cbd6c9" strokeWidth=".7" fill="none"/></pattern></defs>
    <rect width="465" height="315" fill="#e8eee5"/><rect width="465" height="315" fill="url(#guide-grid)" opacity=".4"/>
@@ -50,14 +50,14 @@ export default function GuideAnimation({en}){
    <Robot x={dog[0]} y={dog[1]} angle={angle} opacity={swap?.35:1}/>
    {swap&&<Robot x={pos[0]-24} y={pos[1]+4} angle={angle}/>}
    <g transform={'translate('+pos.join(' ')+')'}><circle r="16" fill="#b6e373" opacity=".65"/><circle r="8" fill="#172019" stroke="#fff" strokeWidth="2.5"/></g>
-   {idx===0&&<g className="guide-float" transform="translate(60 167)"><rect width="150" height="46" rx="8" fill="#fff"/><text x="12" y="18" fontSize="10" fill="#68736a" fontWeight="650">{tr('A站・可借設備','STATION A · AVAILABLE')}</text><text x="12" y="34" fontSize="12" fill="#1e2920" fontWeight="800">MOVA R1 · 58%</text><circle cx="134" cy="24" r="9" fill="#c9ef70"/><path d="m130 24 3 3 5 -6" stroke="#25351b" fill="none" strokeWidth="1.8"/></g>}
+   {idx===0&&<g className="guide-float" transform="translate(60 167)"><rect width="150" height="46" rx="8" fill="#fff"/><text x="12" y="18" fontSize="10" fill="#68736a" fontWeight="650">{tr('A站・可借設備','STATION A · AVAILABLE')}</text><text x="12" y="34" fontSize="12" fill="#1e2920" fontWeight="800">MOVA R1 · 48%</text><circle cx="134" cy="24" r="9" fill="#c9ef70"/><path d="m130 24 3 3 5 -6" stroke="#25351b" fill="none" strokeWidth="1.8"/></g>}
   </svg>
   <div className={'guide-meter '+(low?'is-low':'')}><div><span>{tr('剩餘電量','BATTERY')}</span><b>{battery}%</b></div><div className="guide-meter-track"><i style={{width:battery+'%'}}/></div></div>
   {idx===2&&<div className="guide-state guide-float">{tr('已停止','STOPPED')}</div>}
   {idx===3&&<div className="guide-state is-low guide-float">{tr('換租導航・B站','SWAP ROUTE · B')}</div>}
-  {idx===4&&<div className="guide-state guide-float">{swap?tr('換租完成・電量100%','SWAPPED · 100%'):tr('已抵達B站','ARRIVED AT B')}</div>}
+  {idx===4&&<div className="guide-state guide-float">{swap?tr('換租完成・新設備','SWAPPED · NEW ROBOT'):tr('已抵達B站','ARRIVED AT B')}</div>}
   <div className="guide-joystick" aria-hidden="true"><span className="guide-arrows">✥</span><i style={{transform:'translate('+knob[0]+'px,'+knob[1]+'px)'}}/><span className="guide-joy-caption">{tr('搖桿','JOYSTICK')}</span></div>
-  <div className="guide-caption" style={{opacity:captionOpacity}}><span>0{idx+1} / 05</span><strong>{tr(stage.zh,stage.en)}</strong><small>{tr(stage.zh2,stage.en2)}</small></div>
+  </div><div className="guide-caption" style={{opacity:captionOpacity}}><span>0{idx+1} / 05</span><strong>{tr(stage.zh,stage.en)}</strong><small>{tr(stage.zh2,stage.en2)}</small></div>
  </div>
  <div className="guide-progress" aria-hidden="true">{stages.map((s,i)=><div key={s.start} className={i===idx?'current':''}><i style={{width:(i<idx?100:i===idx?clamp((t-s.start)/(s.end-s.start))*100:0)+'%'}}/></div>)}</div>
  <figcaption>{tr('動畫示意・正式租借時可自由操作搖桿及選擇站點。','Illustrated walkthrough · The actual simulator supports free directional movement and station selection.')}</figcaption>
