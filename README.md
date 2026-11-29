@@ -45,3 +45,6 @@ Select location and load (max 15 kg), recommend or choose station, reserve, simu
  
 ## Technical note
 React renders the responsive shell and account menu; the existing map/joystick and rental state engine remains an isolated DOM-based module for continuity. No live GPS, AI API, robot, payment or true travel permissions. Core logic test uses DOM stubs; real browser/mobile and Supabase end-to-end tests are separate.
+
+## Homepage and fare
+The root URL is the public homepage; `/?app=1` enters the simulator. The interactive homepage demo is browser-only, follows a fixed tutorial path, and creates no rental or database request. New reservations use NT$45 start fee + NT$8 per started minute (10 min = NT$125). The fare is stored with the rental so existing bookings/history retain their original rate. Apply `supabase/migrations/202611300002_fare.sql` to an existing database once, after the initial migration. No real payments.
