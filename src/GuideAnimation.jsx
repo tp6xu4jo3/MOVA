@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import './guide.css';
 
 const duration=28;
+const chapterLabels=[['預約解鎖','Unlock'],['移動跟隨','Move'],['停止移動','Stop'],['低電量導航','Navigate'],['抵達換租','Swap']];
 const stages=[
  {start:0,end:5,zh:'選擇站點，預約解鎖',en:'Choose a station and unlock',zh2:'查看可借數量與電量，選定設備後模擬掃碼。',en2:'Check availability and battery, reserve a robot, then simulate scanning.'},
  {start:5,end:11,zh:'拖動搖桿，機器狗跟隨',en:'Move the joystick and go',zh2:'手機拖曳搖桿；電腦使用WASD或方向鍵。',en2:'Drag the joystick on mobile, or use WASD / arrow keys on desktop.'},
@@ -20,7 +21,8 @@ export default function GuideAnimation({en}){
  useEffect(()=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>setReduced(m.matches);update();m.addEventListener?.('change',update);const observer=new IntersectionObserver(([e])=>setVisible(e.isIntersecting),{threshold:.1});if(root.current)observer.observe(root.current);return()=>{observer.disconnect();m.removeEventListener?.('change',update)}},[]);
  useEffect(()=>{const p=road.current;if(!p)return;const len=p.getTotalLength();const points=Array.from({length:501},(_,i)=>{const a=p.getPointAtLength(len*i/500);return [a.x,a.y]});setGeometry({len,points})},[]);
  useEffect(()=>{if(!visible||reduced)return;let raf,last=0,paint=0;function frame(t){const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!document.hidden){paint+=dt;if(paint>=1/30){const step=paint;paint=0;setTime(v=>(v+step)%duration)}}raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame);return()=>cancelAnimationFrame(raf)},[visible,reduced]);
- const t=reduced?7:time;
+ const t=time;
+ const jumpTo=i=>setTime(reduced?(stages[i].start+stages[i].end)/2:stages[i].start+.15);
  const idx=stages.findIndex(s=>t>=s.start&&t<s.end),stage=stages[Math.max(0,idx)];
  const moving=idx===1||idx===3;
  const progress=t<5?0:t<11?.43*ease((t-5)/6):t<14?.43:t<22?.43+.57*ease((t-14)/8):1;
@@ -30,7 +32,7 @@ export default function GuideAnimation({en}){
  const pos=at(progress),dog=at(Math.max(0,progress-(progress>.001?.055:0))),ahead=at(progress+.012),behind=at(progress-.012);
  const a=Math.atan2(ahead[1]-behind[1],ahead[0]-behind[0]),angle=a*180/Math.PI;
  const push=moving?ease(Math.min((t-stage.start)*3,(stage.end-t)*3)):0;
- const knob=[Math.cos(a)*19*push,Math.sin(a)*19*push];
+ const knob=[Math.cos(a)*push,Math.sin(a)*push];
  const captionOpacity=reduced?1:clamp((t-stage.start)*4+.15);
  const rem=geometry?.len??500;
  const swap=t>=24;
@@ -56,10 +58,10 @@ export default function GuideAnimation({en}){
   {idx===2&&<div className="guide-state guide-float">{tr('已停止','STOPPED')}</div>}
   {idx===3&&<div className="guide-state is-low guide-float">{tr('換租導航・B站','SWAP ROUTE · B')}</div>}
   {idx===4&&<div className="guide-state guide-float">{swap?tr('換租完成・新設備','SWAPPED · NEW ROBOT'):tr('已抵達B站','ARRIVED AT B')}</div>}
-  <div className="guide-joystick" aria-hidden="true"><span className="guide-arrows">✥</span><i style={{transform:'translate('+knob[0]+'px,'+knob[1]+'px)'}}/><span className="guide-joy-caption">{tr('搖桿','JOYSTICK')}</span></div>
+  <div className="guide-joystick" aria-hidden="true"><svg className="guide-arrows" viewBox="0 0 100 100" fill="none" aria-hidden="true"><g stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="50" cy="50" r="29" strokeDasharray="2 5"/><path d="M44 16l6-6 6 6M50 10v15M84 44l6 6-6 6M90 50H75M56 84l-6 6-6-6M50 90V75M16 56l-6-6 6-6M10 50h15"/></g></svg><i style={{"--knob-x":knob[0],"--knob-y":knob[1]}}/><span className="guide-joy-caption">{tr('搖桿','JOYSTICK')}</span></div>
   </div><div className="guide-caption" style={{opacity:captionOpacity}}><span>0{idx+1} / 05</span><strong>{tr(stage.zh,stage.en)}</strong><small>{tr(stage.zh2,stage.en2)}</small></div>
  </div>
- <div className="guide-progress" aria-hidden="true">{stages.map((s,i)=><div key={s.start} className={i===idx?'current':''}><i style={{width:(i<idx?100:i===idx?clamp((t-s.start)/(s.end-s.start))*100:0)+'%'}}/></div>)}</div>
+ <nav className="guide-chapters" aria-label={tr('動畫章節','Animation chapters')}>{stages.map((s,i)=><button type="button" key={s.start} className={'guide-chapter '+(i===idx?'current':'')} aria-current={i===idx?'step':undefined} onClick={()=>jumpTo(i)}><span className="guide-chapter-line" aria-hidden="true"><i style={{width:(i<idx?100:i===idx?clamp((t-s.start)/(s.end-s.start))*100:0)+'%'}}/></span><span className="guide-chapter-number">0{i+1}</span><span className="guide-chapter-label">{chapterLabels[i][en?1:0]}</span></button>)}</nav>
  <figcaption>{tr('動畫示意・正式租借時可自由操作搖桿及選擇站點。','Illustrated walkthrough · The actual simulator supports free directional movement and station selection.')}</figcaption>
  {reduced&&<ol className="guide-static">{stages.map(s=><li key={s.start}>{tr(s.zh,s.en)} — {tr(s.zh2,s.en2)}</li>)}</ol>}
  </figure>
