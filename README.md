@@ -1,56 +1,47 @@
 # MOVA · Move freely. Carry less.
 
-信義區共享輪足式機器狗租借服務／Xinyi shared cargo robot concept.
+React + Vite responsive PSS simulation · 信義區共享輪足機器狗。所有設備、價格、道路與控制均為模擬，不代表真實服務。
 
-本網站為課堂 PSS 互動原型，**所有站點、設備、電量、路線、價格、付款及控制均為模擬**。沒有連接真實 GPS、機器人、AI API 或金流。地圖不是實際道路導航或通行許可。
-
-## 啟動
-
-無需安裝前端框架或建置流程。下載本 repository 後，在根目錄執行：
-
+## Local development
 ```sh
-python -m http.server 8000
+npm install
+npm run dev
+npm test
+npm run build
 ```
+Without Supabase settings the website explicitly runs in local demo mode. All simulation state is localStorage; no real database writes.
 
-瀏覽器開啟 http://localhost:8000 。也可於 GitHub Settings → Pages 啟用從 main 分支的根目錄部署；部署是否成功須以 GitHub Pages 狀態為準。
+## Supabase (Free)
+1. Create/select a Free Supabase project. In SQL Editor, apply `supabase/migrations/202611300001_mova.sql` exactly once to a fresh project; verify tables/RPC permissions before use.
+2. Copy `.env.example` to `.env.local`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or legacy anon key). **Never put service_role or a secret key in a VITE variable or repo.**
+3. In Authentication → URL Configuration, set Site URL and allowed redirect URL to the actual deployed origin. Email/password sign up/sign in is supported. Verify email confirmation and SMTP configuration in the project.
+4. Run the app and test signup, reservation, start, swap, and return. Test with two separate users; one must not rent the same reserved robot or see another user's history.
 
-## 圖片
+### Data boundaries
+- Supabase Auth: users and sessions.
+- mova_stations: 6 station capacities and labels.
+- mova_robots: 17 robots, station, status, last committed battery and timestamp.
+- mova_rentals: ownership, active/reserved/completed state, load, pickup/return, committed distance and fee.
+- mova_events: audit of reserve/start/cancel/swap/finish only.
+- RLS enabled on all tables, direct table privileges revoked for anon/authenticated. Security-definer RPCs have empty search_path and explicitly scoped privileges; history is auth.uid()-scoped.
+- Reservation expires after 5 minutes; transaction lock prevents duplicate allocations. Server computes fees from timestamps. Client telemetry is simulated, not trusted physical measurements.
+- No realtime subscriptions, polling loop, Edge Functions or storage usage. Inventory snapshot uses 60-second in-memory cache on exploration, manual refresh, and transaction response. History loads only on demand or after finish, max 20 latest records. Movement, battery drain, position, route calculation, timer and rendering stay browser-local. Charging availability is derived from elapsed time on snapshot, committed on transaction.
+- Shared-mode test controls cannot reset global inventory. Local demo retains full battery and inventory controls.
+- Cross-device active rental recovers server state; unsaved local movement is not synchronized across devices. No background jobs.
 
-網站預留下列四個 AI 生成素材的相對路徑。請將另外提供的 MOVA-assets.zip 解壓縮，把 assets 資料夾放到 repository 根目錄，並提交圖片。缺少素材時會顯示清楚標示的輪足機器狗 SVG 示意，非 AI 生圖。
+## Deployment (Vercel)
+Import tp6xu4jo3/MOVA into Vercel, select Vite, default root, build npm run build, output dist. Allow Vercel GitHub App access to MOVA if the repository is missing. Add the two public environment variables to project settings, then redeploy. The project should show READY before sharing.
+ 
+## Image assets
+Extract the previously supplied MOVA-assets.zip and upload its four WebP images into **public/assets/** (not the repository root assets folder). Vite copies these into dist/assets at build time. No Supabase Storage.
+- public/assets/product.webp
+- public/assets/side.webp
+- public/assets/shopping.webp
+- public/assets/hiking.webp
+Missing assets display a labeled SVG placeholder.
 
-- assets/product.webp — 產品標準圖
-- assets/side.webp — 側視與載物艙
-- assets/shopping.webp — 信義商圈購物情境
-- assets/hiking.webp — 登山情境
-
-## 展示流程
-
-1. 選擇模擬位置，輸入自然語言需求或選活動與重量。推薦邏輯為前端關鍵字及規則，單一 R1 型號，載重上限 15kg。
-2. 由地圖或站點列表選設備，預約、模擬掃描 QR Code、確認解鎖。
-3. 用滑鼠／手機拖曳虛擬搖桿，或電腦 WASD／方向鍵沿道路移動；放開即停。地圖可拖曳、縮放及回到目前位置。
-4. 移動消耗電量，市區與登山步道路段有不同耗電係數，負重也會影響消耗。
-5. 低電量時，系統搜尋有可歸還空位、高電量設備且現有電量可抵達的最近站點，自動顯示路線。使用者仍自行控制移動，偏離時重新計算。
-6. 到站後可換租或結束租借。換租讓舊設備進入充電，累積租借時間與費用保留。歸還顯示模擬收據與歷史紀錄。
-7. 「模擬測試」可設定加速移動、耗電倍率、起始／目前電量、站點維護與重置。
-
-## 模擬設定
-
-- 6 個虛構站點、17 台初始機器狗。
-- 啟動費 NT$30，每開始一分鐘加 NT$5；無預計使用時間欄位。
-- 市區每公里消耗 20% 電量，登山每公里 35%，負重與測試倍率額外影響。
-- 地圖座標距離以模擬公尺計算。為方便展示，預設移動速度 180 模擬公尺/秒，並非設備實際行進速度。停下時不消耗移動電量，但租借時間仍計費。
-- 電量低於 30% 或預估換租安全餘量不足時啟動換租導航；電量耗盡可使用模擬救援。
-- 資料儲存在目前瀏覽器 localStorage，沒有後端、跨裝置同步、登入或真實交易。
-- 地圖以相連線段近似斜路、彎路及步道，尋路採加權最短道路距離並檢查路段耗電。不能用於真實行走規劃。
-
-## 測試
-
-```sh
-node tests.mjs
-```
-
-測試涵蓋初始庫存、路網、預約及取消、解鎖、移動與放開停止、低電量導航、電量耗盡、換租和跨站歸還。測試使用 DOM stub，不等同於真實瀏覽器桌機／手機操作測試。
-
-## 技術
-
-HTML、CSS、原生 JavaScript ES module、SVG、Pointer Events、requestAnimationFrame、localStorage。採用無相依套件靜態網站，以降低課堂展示及 GitHub Pages 部署的複雜度。
+## Demo flow
+Select location and load (max 15 kg), recommend or choose station, reserve, simulate unlock, use WASD/arrows or touch joystick. Release stops movement. Roads are connected segments with diagonal paths and hiking trails. Distance, terrain and load consume local battery. Low energy routes to a reachable swap station with available charged robot and return slot. Arrival enables swap or return. Swapping preserves rental start time; return creates a receipt.
+ 
+## Technical note
+React renders the responsive shell and account menu; the existing map/joystick and rental state engine remains an isolated DOM-based module for continuity. No live GPS, AI API, robot, payment or true travel permissions. Core logic test uses DOM stubs; real browser/mobile and Supabase end-to-end tests are separate.
