@@ -14,7 +14,7 @@ Without Supabase settings the website explicitly runs in local demo mode. All si
 ## Supabase (Free)
 1. Create/select a Free Supabase project. In SQL Editor, apply `supabase/migrations/202611300001_mova.sql` exactly once to a fresh project; verify tables/RPC permissions before use.
 2. Copy `.env.example` to `.env.local`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or legacy anon key). **Never put service_role or a secret key in a VITE variable or repo.**
-3. In Authentication → URL Configuration, set Site URL and allowed redirect URL to the actual deployed origin. Email/password sign up/sign in is supported. Verify email confirmation and SMTP configuration in the project.
+3. In Authentication → URL Configuration, set Site URL and allowed redirect URL to the actual deployed origin. Username/password sign up and sign in use a synthetic internal address at accounts.mova.example. Disable Confirm email in Authentication → Sign In / Providers → Email; allow signups and do not enable CAPTCHA or MFA requirements. No real email is collected or sent and email-based recovery is unavailable. Keep RLS and password hashing. Usernames are 3–32 ASCII letters, digits or underscores, case-insensitive.
 4. Run the app and test signup, reservation, start, swap, and return. Test with two separate users; one must not rent the same reserved robot or see another user's history.
 
 ### Data boundaries
