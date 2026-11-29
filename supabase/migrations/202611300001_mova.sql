@@ -126,9 +126,9 @@ begin
  else raise exception 'Unknown action'; end if;
  return public.mova_snapshot();
 end; $$;
-revoke all on function public.mova_snapshot() from public;
-revoke all on function public.mova_history(int,timestamptz) from public;
-revoke all on function public.mova_transition(text,jsonb) from public;
+revoke all on function public.mova_snapshot() from public,anon,authenticated;
+revoke all on function public.mova_history(int,timestamptz) from public,anon,authenticated;
+revoke all on function public.mova_transition(text,jsonb) from public,anon,authenticated;
 grant execute on function public.mova_snapshot() to anon,authenticated;
 grant execute on function public.mova_history(int,timestamptz) to authenticated;
 grant execute on function public.mova_transition(text,jsonb) to authenticated;
