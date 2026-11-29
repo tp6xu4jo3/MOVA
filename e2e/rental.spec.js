@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-test.beforeEach(async({page})=>{await page.goto('/');await expect(page.locator('#content h1')).toBeVisible();});
+test.beforeEach(async({page})=>{await page.goto('/?app=1');await expect(page.locator('#content h1')).toBeVisible();});
 async function rental(page){await page.locator('[data-action="station:2"]').click();await page.locator('[data-action="reserve"]').click();await page.locator('[data-action="unlock"]').click();await page.locator('[data-action="start"]').click();await expect(page.locator('#batteryText')).toBeVisible();}
 test('reserve, unlock, low battery swap and return',async({page})=>{
  await rental(page);
