@@ -8,9 +8,9 @@ test('reserve, unlock, low battery swap and return',async({page})=>{
  await page.locator('[data-action="testBattery"]').click();
  await expect(page.locator('#routeNotice')).toContainText('電量偏低');
  await page.locator('#debug summary').click();
- await page.locator('[data-action="swap:2"]').click();
+ await page.locator('[data-action="stationService:2"]').click();await page.locator('[data-action="swap:2"]').click();
  await expect(page.locator('#elapsed')).toContainText('換租 1');
- await page.locator('[data-action="return:2"]').click();
+ await page.locator('[data-action="stationService:2"]').click();await page.locator('[data-action="return:2"]').click();
  await page.locator('[data-action="finish:2"]').click();
  await expect(page.locator('#content h1')).toContainText('已完成歸還');
  await page.locator('#history').click();
