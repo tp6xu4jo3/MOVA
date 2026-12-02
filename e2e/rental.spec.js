@@ -8,9 +8,9 @@ test('reserve, unlock, low battery swap and return',async({page})=>{
  await page.locator('[data-action="testBattery"]').click();
  await expect(page.locator('#routeNotice')).toContainText('電量偏低');
  await page.locator('#debug summary').click();
- await page.locator('[data-action="stationService:2"]').click();await page.locator('[data-action="swap:2"]').click();
+ await page.locator('[data-action="swap:2"]').click();
  await expect(page.locator('#elapsed')).toContainText('換租 1');
- await page.locator('[data-action="stationService:2"]').click();await page.locator('[data-action="return:2"]').click();
+ await page.locator('[data-action="return:2"]').click();
  await page.locator('[data-action="finish:2"]').click();
  await expect(page.locator('#content h1')).toContainText('已完成歸還');
  await page.locator('#history').click();
@@ -33,3 +33,5 @@ test('mobile layout and pointer joystick',async({page})=>{
  await expect.poll(async()=>parseInt(await page.locator('#distanceText').innerText())).toBeGreaterThan(15);
  await page.waitForTimeout(250);const d=await page.locator('#distanceText').innerText();await page.waitForTimeout(300);await expect(page.locator('#distanceText')).toHaveText(d);
 });
+
+test('passing a station never opens a dialog or interrupts movement',async({page})=>{await rental(page);await expect(page.locator('#nearActions [data-action="return:2"]')).toBeVisible();await expect(page.locator('#modal')).not.toBeVisible();await page.keyboard.down('d');await page.waitForTimeout(900);await page.keyboard.up('d');await expect.poll(async()=>parseInt(await page.locator('#distanceText').innerText())).toBeGreaterThan(35);await expect(page.locator('#modal')).not.toBeVisible();await expect(page.locator('#nearActions [data-action="return:2"]')).toHaveCount(0)});
