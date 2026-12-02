@@ -3,7 +3,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 const source=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
 const elements=new Map();
-const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:"",textContent:"",children:[],style:{},classList:{add(){},remove(){},toggle(){}},querySelector(){return null},showModal(){this.open=true},close(){this.open=false},setAttribute(){}});return elements.get(id)};
+const get=id=>{if(!elements.has(id))elements.set(id,{_html:"",htmlWrites:0,get innerHTML(){return this._html},set innerHTML(v){this.htmlWrites++;this._html=v.replace(/ +>/g,">").replace(/ disabled(?=>)/g,' disabled=""')},textContent:"",children:[],style:{},classList:{add(){},remove(){},toggle(){}},querySelector(){return null},showModal(){this.open=true},close(){this.open=false},setAttribute(){}});return elements.get(id)};
 const doc={getElementById:get,documentElement:{},querySelectorAll:()=>[],querySelector:()=>get("shell")};
 const storage={getItem:()=>null,setItem:()=>{}};
 const run=new Function("document","localStorage","assert","setTimeout","clearTimeout",source.slice(0,source.indexOf('document.addEventListener("click"'))+`
@@ -17,10 +17,12 @@ check("cancellation restores inventory",()=>{action("cancel");assert.equal(ready
 action("reserve");action("start");
 check("unlock creates rental and frees dock",()=>{assert(S.rental);assert.equal(slots(2),4);assert.equal(nearestStation(),2)});
 check("nearby station only shows side panel; no automatic docking or popup",()=>{const before=JSON.stringify(S.pos);updateUI(true);assert($("nearActions").innerHTML.includes("return:2"));assert($("nearActions").innerHTML.includes("swap:2"));assert.equal($("modal").open,false);assert.equal(JSON.stringify(S.pos),before);move([1,0],.05);assert(S.rental.distance>0);assert.equal($("modal").open,false)});
+check("unchanged station buttons survive repeated UI updates and return opens confirmation",()=>{S.pos=at(stations[2].node);updateUI(true);const writes=$("nearActions").htmlWrites;for(let n=0;n<20;n++)updateUI();assert.equal($("nearActions").htmlWrites,writes);action("return:2");assert($("modal").open);assert($("modalContent").innerHTML.includes("finish:2"));action("dismissService")});
 check("movement drains battery",()=>{let b=active().battery;move([1,0],.05);assert(S.rental.distance>0);assert(active().battery<b)});
 check("release stops immediately",()=>{let b=active().battery,d=S.rental.distance;move([0,0],.05);assert.equal(S.rental.distance,d);assert.equal(active().battery,b)});
 check("low battery calculates reachable swap",()=>{active().battery=20;routing();assert(low&&route);assert(route.cost<=active().battery);assert(ready(route.i).some(x=>x.battery>=60))});
 check("zero battery prevents movement",()=>{active().battery=0;let d=S.rental.distance;move([1,0],.05);assert.equal(S.rental.distance,d)});
+check("unchanged rescue button survives repeated UI updates",()=>{S.pos=at(0);routing();updateUI();const writes=$("routeNotice").htmlWrites;assert($("routeNotice").innerHTML.includes('data-action="rescue"'));for(let n=0;n<20;n++)updateUI();assert.equal($("routeNotice").htmlWrites,writes)});
 check("outside docking zone rejects return with feedback",()=>{S.pos=at(0);assert.equal(nearestStation(),-1);action("return:2");assert.equal($("modal").open,false);assert(S.rental)});
 check("rescue reaches station and offers return or swap without resetting rental",()=>{const seconds=S.rental.seconds,d=S.rental.distance;action("rescue");assert($("modal").open);const target=rescueStation();assert(target);action("rescueGo:"+target.i);assert.equal(nearestStation(),target.i);assert.equal($("modal").open,false);assert($("nearActions").innerHTML.includes("return:"+target.i));assert($("nearActions").innerHTML.includes("swap:"+target.i));assert.equal(active().battery,0);assert.equal(S.rental.distance,d);assert.equal(S.rental.seconds,seconds);});
 check("swap preserves rental and updates dock inventory",()=>{S.pos=at(2===0?stations[0].node:stations[2].node);let old=active(),count=ready(2).length,seconds=S.rental.seconds;action("swap:2");assert.equal(old.status,"charging");assert.equal(active().status,"active");assert.equal(ready(2).length,count-1);assert.equal(S.rental.swaps,1);assert.equal(S.rental.seconds,seconds)});
