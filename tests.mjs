@@ -27,8 +27,11 @@ check("outside docking zone rejects return with feedback",()=>{S.pos=at(0);asser
 check("rescue reaches station and offers return or swap without resetting rental",()=>{const seconds=S.rental.seconds,d=S.rental.distance;action("rescue");assert($("modal").open);const target=rescueStation();assert(target);action("rescueGo:"+target.i);assert.equal(nearestStation(),target.i);assert.equal($("modal").open,false);assert($("nearActions").innerHTML.includes("return:"+target.i));assert($("nearActions").innerHTML.includes("swap:"+target.i));assert.equal($("rescueActions").innerHTML,"");assert.equal(active().battery,0);assert.equal(S.rental.distance,d);assert.equal(S.rental.seconds,seconds);});
 check("swap preserves rental and updates dock inventory",()=>{S.pos=at(2===0?stations[0].node:stations[2].node);let old=active(),count=ready(2).length,seconds=S.rental.seconds;action("swap:2");assert.equal(old.status,"charging");assert.equal(active().status,"active");assert.equal(ready(2).length,count-1);assert.equal(S.rental.swaps,1);assert.equal(S.rental.seconds,seconds)});
 check("return creates receipt and history",()=>{S.pos=at(stations[3].node);let parkedBefore=parked(3);action("finish:3");assert.equal(S.rental,null);assert.equal(parked(3),parkedBefore+1);assert.equal(S.history[0].to,3);assert.equal(S.history[0].swaps,1)});
+check("V2 call selects non-station pickup, waits for arrival, then starts at pickup",()=>{S=fresh();view="browse";S.form.deliveryNode=15;$("deliveryNode").value="15";$("location").value="2";$("load").value="5";$("note").value="";action("call");assert(S.reserved);assert.equal(S.dispatch.node,15);action("start");assert.equal(S.rental,null);S.dispatch.arrival=Date.now()-1;action("start");assert(S.rental);assert.deepEqual(point(S.pos),N[15]);assert.equal(S.dispatch,null)});
+check("V2 depletion exposes rescue and transfers to a station",()=>{action("drainNow");assert.equal(active().battery,0);assert($("rescueActions").innerHTML.includes('data-action="rescue"'));action("rescue");const target=rescueStation();assert(target);action("rescueGo:"+target.i);assert.equal(nearestStation(),target.i)});
 return results;
 `);
 const results=run(doc,storage,assert,()=>0,()=>{});
 for(const name of results)console.log("PASS",name);
 console.log(results.length+" checks passed. DOM stub only; no browser rendering test.");
+
