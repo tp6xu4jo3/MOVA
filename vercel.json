@@ -2,15 +2,30 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "headers": [
+  "trailingSlash": true,
+  "redirects": [
     {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400"
-        }
-      ]
+      "source": "/",
+      "destination": "/v2/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/v1/",
+      "destination": "https://mova-v1-brown.vercel.app/"
+    },
+    {
+      "source": "/v2/",
+      "destination": "https://mova-v2-livid.vercel.app/"
+    },
+    {
+      "source": "/v1/:path*",
+      "destination": "https://mova-v1-brown.vercel.app/:path*"
+    },
+    {
+      "source": "/v2/:path*",
+      "destination": "https://mova-v2-livid.vercel.app/:path*"
     }
   ]
 }
