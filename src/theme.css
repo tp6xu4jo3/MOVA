@@ -1,0 +1,107 @@
+/* Theme switch plus dark overrides. Light values stay in style.css, home.css and guide.css. */
+.theme-toggle{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;color:inherit}
+/* Long panels scroll instead of sliding under the simulation controls and footer. */
+#panel #content{flex:1 0 auto}
+@keyframes dog-step{from{transform:translateX(-2.5px)}to{transform:translateX(2.5px)}}
+#dog.running .dog-legs path{animation:dog-step .14s linear infinite alternate}
+#dog.running .dog-legs path:last-child{animation-direction:alternate-reverse}
+@media(prefers-reduced-motion:reduce){#dog.running .dog-legs path{animation:none}}
+@media(max-width:760px){.theme-toggle{width:32px;height:32px}}
+
+[data-theme=dark]{color-scheme:dark;color:#eef1ec;background:#0b0d0b;--ink:#eef1ec;--muted:#9ba59c;--line:#272c27;--home-ink:#eef1ec;--home-muted:#a0aaa1;--home-line:#272c27;--surface:#121512;--raised:#1c211c;--on-accent:#171a18}
+[data-theme=dark] :is(header,aside,.home-header,.station-row,.device,.tag,.map-tools button,.map-tip,.debug,dialog,dialog.account-dialog){background:var(--surface)}
+[data-theme=dark] :is(.home-main,.home-footer){background:#0b0d0b}
+[data-theme=dark] .home-header{border-color:var(--line)}
+[data-theme=dark] :is(.tag,.map-tip,.map-tools button){border:1px solid var(--line);color:var(--ink)}
+[data-theme=dark] dialog{border:1px solid var(--line)}
+[data-theme=dark] :is(dialog,dialog.account-dialog)::backdrop{background:#000a}
+[data-theme=dark] :is(.field input,.field select,.field textarea,.account-card .field input){background:var(--raised);border-color:#30372f;color:var(--ink)}
+[data-theme=dark] :is(.chips button,.secondary,.back,.close,.account-close,.account-tabs,.account-profile,.station-id,.receipt,.debug button,.price-detail,.dock-summary){background:var(--raised)}
+[data-theme=dark] :is(.account-close,.eyebrow,.home-kicker,.account-intro,.account-note,.account-brand>small,.scale,footer,.step-top){color:var(--muted)}
+[data-theme=dark] .account-close:hover{background:#2a312a}
+[data-theme=dark] .receipt div,[data-theme=dark] .price-detail>div{border-color:#30372f}
+[data-theme=dark] :is(.brand span,.account-brand>span,.demo-instructions span){color:#b4dc62}
+
+/* Inverted or accent surfaces keep dark text. */
+[data-theme=dark] #toast{color:var(--on-accent)}
+[data-theme=dark] .chips button.on{background:var(--ink)}
+[data-theme=dark] .home-footer strong{color:var(--ink)}
+[data-theme=dark] :is(.primary,.primary.accent,.chips button.on,.home-button,.home-header .home-nav-cta,.station-row.selected .station-id){color:var(--on-accent)}
+[data-theme=dark] :is(.primary.accent,.home-button,.home-header .home-nav-cta,.station-row.selected .station-id){background:var(--accent)}
+[data-theme=dark] .home-button:hover{background:#d9f893}
+[data-theme=dark] :is(.home-link,.step-top svg){color:var(--ink)}
+[data-theme=dark] .steps-grid article{border-color:#30372f}
+[data-theme=dark] .account-tabs button{color:var(--muted)}
+[data-theme=dark] .account-tabs button[aria-pressed=true]{background:#333b33;color:var(--ink)}
+[data-theme=dark] .account-avatar{background:var(--accent);color:var(--on-accent)}
+
+[data-theme=dark] :is(.delivery-card,.dock-panel,.notice){background:#1a2216;border-color:#34452a;color:var(--ink)}
+[data-theme=dark] #panel .panel-feedback{background:#1a2216;color:var(--ink)}
+[data-theme=dark] .notice{border-left-color:#94b74c}
+[data-theme=dark] :is(.notice.warning,.account-message){background:#2b2112;border-color:#d59a40;color:#f0c987}
+[data-theme=dark] .notice.danger{background:#301715;border-color:#d0645a;color:#f3b0a8}
+[data-theme=dark] .service-error{color:#f3a093}
+[data-theme=dark] .dock-label{color:#b4dc62}
+[data-theme=dark] :is(.dock-panel,.dock-summary)>strong{color:var(--ink)}
+[data-theme=dark] :is(.dock-panel,.dock-summary)>small{color:var(--muted)}
+[data-theme=dark] .device.selected{border-color:#a5cc58;background:#1a2216}
+[data-theme=dark] .bar{background:#2a302a}
+[data-theme=dark] #panel .debug{background:var(--surface)}
+[data-theme=dark] .qr{outline-color:#30372f}
+
+/* Product photos have a white studio backdrop: dim it instead of cutting it out. */
+[data-theme=dark] :is(.hero-figure,.media){background:#bcbcbc}
+[data-theme=dark] :is(.hero-figure,.media) img{background:none;mix-blend-mode:normal;filter:brightness(.8)}
+[data-theme=dark] .hero-figure img{object-fit:cover}
+[data-theme=dark] .media:has(img) :is(svg,.fallback-label){visibility:hidden}
+[data-theme=dark] .hero-figure figcaption{background:var(--surface);color:var(--muted)}
+
+/* Maps: CSS overrides the SVG presentation attributes. */
+[data-theme=dark] .map-shell{background:#121612}
+[data-theme=dark] #map [fill="#e8ece5"]{fill:#121612}
+[data-theme=dark] #map [fill="#d9ded6"]{fill:#1d231d;stroke:#262d26}
+[data-theme=dark] #map [fill="#cdddc6"]{fill:#17261a}
+[data-theme=dark] #map [stroke="#bbd1b2"]{stroke:#263b29}
+[data-theme=dark] #map [stroke="#fdfefd"]{stroke:#39423a}
+[data-theme=dark] #map [stroke="#fbfaf2"]{stroke:#4a4d3c}
+[data-theme=dark] #map [fill="#8a9685"]{fill:#7f8c7e}
+[data-theme=dark] #routeLine{stroke:#b9e45f}
+[data-theme=dark] #dog :is(rect,.dog-legs){stroke:#0b0d0b}
+[data-theme=dark] #dog .dog-legs{stroke:#c9ef70}
+[data-theme=dark] .map-road-label{fill:#a3aea3;stroke:#121612}
+[data-theme=dark] .pin rect{fill:#eef1ec;stroke:#0b0d0b}
+[data-theme=dark] .pin-count{fill:#171a18}
+[data-theme=dark] .pin.empty rect{fill:#6b746b}
+[data-theme=dark] .pin.selected rect{fill:#c9ef70}
+[data-theme=dark] .pin-label{fill:#e2e7e0;stroke:#121612}
+[data-theme=dark] #joystick{background:#1c211ce6;border-color:#3b443b}
+[data-theme=dark] #joystick span{color:var(--muted)}
+[data-theme=dark] #knob{border-color:#0b0d0b}
+[data-theme=dark] #knob:after{background:#6f9130}
+
+/* Homepage walkthrough. */
+[data-theme=dark] .guide-film{background:var(--surface);border-color:var(--line)}
+[data-theme=dark] :is(.guide-loop,.guide-film figcaption,.guide-meter span,.guide-joy-caption){color:var(--muted)}
+[data-theme=dark] .guide-screen{background:#151a15}
+[data-theme=dark] :is(.guide-meter,.guide-state,.guide-joystick){background:var(--raised)}
+[data-theme=dark] .guide-joystick{border-color:#3b443b;box-shadow:0 5px 20px #0006}
+[data-theme=dark] .guide-joystick i{background:var(--ink);border-color:#0b0d0b}
+[data-theme=dark] .guide-meter.is-low b{color:#e9b563}
+[data-theme=dark] .guide-state.is-low{background:#2a3a19;color:#cdeb8d}
+[data-theme=dark] .guide-meter-track,[data-theme=dark] .guide-chapter-line{background:#333b33}
+[data-theme=dark] .guide-chapter{color:var(--muted)}
+[data-theme=dark] .guide-chapter:hover{background:var(--raised);color:var(--ink)}
+[data-theme=dark] .guide-chapter.current{background:#25321a;color:var(--ink);border-color:#435a2c}
+[data-theme=dark] .guide-chapter.current .guide-chapter-line i{background:#b4dc62}
+[data-theme=dark] .guide-svg>[fill="#e8eee5"]{fill:#151a15}
+[data-theme=dark] .guide-svg pattern path{stroke:#2a322a}
+[data-theme=dark] .guide-svg>[fill="#d5ded1"]{fill:#202720}
+[data-theme=dark] .guide-svg>[stroke="#fafcf9"]{stroke:#3a433b}
+[data-theme=dark] .guide-svg>[stroke="#c1cdbf"]{stroke:#5b675c}
+[data-theme=dark] .guide-svg>.guide-route{stroke:#b4dc62}
+[data-theme=dark] .guide-svg [data-booking-phase] rect[fill="#fff"]{fill:#1c211c;stroke:#343c34}
+[data-theme=dark] .guide-svg [data-booking-phase] text[fill="#18221a"]{fill:#eef1ec}
+[data-theme=dark] .guide-svg [data-booking-phase] :is(text[fill="#6a7869"],text[fill="#62725f"],text[fill="#61715f"],text[fill="#52674a"]){fill:#a0aaa1}
+[data-theme=dark] .guide-svg [data-booking-phase] rect[fill="#f0f4eb"]{fill:#252d22;stroke:#435a2c}
+[data-theme=dark] .guide-svg [data-booking-phase] rect[fill="#172019"]{fill:#c9ef70}
+[data-theme=dark] .guide-svg [data-booking-phase] rect[fill="#172019"]+text{fill:#171a18}

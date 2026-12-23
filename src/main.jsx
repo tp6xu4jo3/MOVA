@@ -4,6 +4,7 @@ import {createPortal} from 'react-dom';
 import {supabase,configured,setSession,snapshot} from './backend.js';
 import '../style.css';
 import Home from './Home.jsx';
+import './theme.css';
 const normalizeUsername=value=>value.trim().toLowerCase();
 const usernameEmail=value=>normalizeUsername(value)+'@accounts.mova.example';
 const displayUsername=user=>user.email?.endsWith('@accounts.mova.example')?user.email.split('@')[0]:(user.user_metadata?.username||'MOVA');
@@ -31,11 +32,16 @@ function Account(){
  {message&&<p className="account-message" role="status">{message}</p>}
  </div></dialog>,document.body)}</div>
 }
-function Header(){return <header><a className="brand" href="./" aria-label="MOVA">MOVA<span>.</span></a><nav><button id="explore" data-t="explore">探索</button><button id="history" data-t="history">租借紀錄</button></nav><span className="pilot"><i/><span data-t="pilot">信義區・V2概念試辦</span></span><button id="lang" aria-label="Change language">EN</button><Account/></header>}
+function ThemeToggle(){
+ const [dark,setDark]=useState(()=>document.documentElement.dataset.theme!=='light');
+ useEffect(()=>{const theme=dark?'dark':'light';document.documentElement.dataset.theme=theme;document.querySelector('meta[name="theme-color"]')?.setAttribute('content',dark?'#0b0d0b':'#f5f6f3');try{localStorage.setItem('mova-v2-theme',theme)}catch{}},[dark]);
+ return <button type="button" className="theme-toggle" onClick={()=>setDark(!dark)} aria-pressed={dark} aria-label="黑暗模式 / Dark mode" title={dark?'切換淺色 / Light mode':'切換黑暗 / Dark mode'}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{dark?<><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></>:<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>}</svg></button>
+}
+function Header(){return <header><a className="brand" href="./" aria-label="MOVA">MOVA<span>.</span></a><nav><button id="explore" data-t="explore">探索</button><button id="history" data-t="history">租借紀錄</button></nav><span className="pilot"><i/><span data-t="pilot">信義區・V2概念試辦</span></span><button id="lang" aria-label="Change language">EN</button><ThemeToggle/><Account/></header>}
 function RentalPanel(){return <aside id="panel"><div id="content"/><details className="debug" id="debug"><summary data-t="test">模擬測試</summary><div id="debugContent"/></details><footer data-t="disclaimer">概念原型・所有資料與操作均為模擬</footer></aside>}
 function MapPanel(){return <section className="map-shell" aria-label="Simulation map"><div className="map-top"><span className="tag">XINYI / 01</span><span className="tag" data-t="schematic">示意地圖・非實際導航</span></div><svg id="map" viewBox="0 0 1000 800" aria-label="信義區模擬地圖"/><div className="map-tools"><button id="zoomIn" aria-label="Zoom in">＋</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="center" aria-label="Center map">⌖</button></div><div id="joystick" aria-label="Virtual joystick"><span>↑</span><span>←</span><span>→</span><span>↓</span><div id="knob"/></div><div id="mapTip" className="map-tip"/><div className="scale">100 m ━━━</div></section>}
 function App(){useEffect(()=>{import('../app.js').then(m=>m.connectCloud?.()).catch(e=>{console.error(e);document.getElementById('content').textContent='無法啟動模擬 / Simulation failed to start'})},[]);return <><Header/><main><RentalPanel/><MapPanel/></main><dialog id="modal"><button className="close" id="closeModal" aria-label="Close">×</button><div id="modalContent"/></dialog><div id="toast" role="status"/></>}
-function Landing(){const [en,setEn]=useState(()=>{try{return localStorage.getItem('mova-v2-home-lang')==='en'}catch{return false}});useEffect(()=>{document.documentElement.lang=en?'en':'zh-Hant';try{localStorage.setItem('mova-v2-home-lang',en?'en':'zh')}catch{}},[en]);return <><header className="home-header"><a className="brand" href="./" aria-label="MOVA">MOVA<span>.</span></a><nav><a href="#how">{en?'How it works':'租借方式'}</a><a href="#simulation">{en?'Simulation':'互動模擬'}</a><a href="#pricing">{en?'Pricing':'收費標準'}</a></nav><a className="home-nav-cta" href={'?app=1&lang='+(en?'en':'zh')}>{en?'Start rental':'開始租借'} ↗</a><button className="home-language" onClick={()=>setEn(!en)} aria-label="Change language">{en?'繁中':'EN'}</button><Account/></header><Home en={en}/></>}
+function Landing(){const [en,setEn]=useState(()=>{try{return localStorage.getItem('mova-v2-home-lang')==='en'}catch{return false}});useEffect(()=>{document.documentElement.lang=en?'en':'zh-Hant';try{localStorage.setItem('mova-v2-home-lang',en?'en':'zh')}catch{}},[en]);return <><header className="home-header"><a className="brand" href="./" aria-label="MOVA">MOVA<span>.</span></a><nav><a href="#how">{en?'How it works':'租借方式'}</a><a href="#simulation">{en?'Simulation':'互動模擬'}</a><a href="#pricing">{en?'Pricing':'收費標準'}</a></nav><a className="home-nav-cta" href={'?app=1&lang='+(en?'en':'zh')}>{en?'Start rental':'開始租借'} ↗</a><button className="home-language" onClick={()=>setEn(!en)} aria-label="Change language">{en?'繁中':'EN'}</button><ThemeToggle/><Account/></header><Home en={en}/></>}
 const inApp=new URLSearchParams(location.search).get('app')==='1';
 createRoot(document.getElementById('root')).render(inApp?<App/>:<Landing/>);
 
