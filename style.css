@@ -13,3 +13,6 @@ dialog.account-dialog::backdrop{background:#17201955;backdrop-filter:blur(7px);-
 
 /* Debug controls belong in the panel flow; never overlap actionable buttons. */
 #panel .debug{position:static;max-width:none;margin:0 18px 14px;flex-shrink:0;box-shadow:none;border:1px solid var(--line);z-index:auto;background:#fafbf8}#panel .debug summary{color:var(--muted)}#panel .debug[open]{padding-bottom:12px}#panel #content{min-height:0}#panel button[data-action]{touch-action:manipulation}#panel .panel-feedback:empty{display:none}#panel .panel-feedback{font-size:13px;line-height:1.55;padding:11px 13px;margin:8px 0 12px;border-radius:8px;background:#eef3e5;color:#38512b;overflow-wrap:anywhere}#rescueActions:not(:empty){margin:10px 0 16px}#rescueActions .primary{min-height:52px}
+
+
+.delivery-card{background:#edf4e9;border:1px solid #d3e2ca;border-radius:16px;padding:16px;margin:18px 0}.delivery-card h3{margin:0 0 8px}.delivery-card p{font-size:13px;margin:0 0 12px}.delivery-card .field{margin:0 0 12px}
